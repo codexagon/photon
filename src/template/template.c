@@ -1,21 +1,21 @@
 #include "template.h"
 #include "render/render.h"
+#include "util/str.h"
 #include "util/util.h"
 
 Slice getMetadataValue(Page *page, char *key, size_t keyLen) {
-	int idx = 0;
-	while (idx < page->metadata->len &&
-	       (keyLen != page->metadata->keys[idx].len ||
-	        strncmp(page->metadata->keys[idx].start, key, keyLen) != 0)) {
-		idx++;
+	MetadataItem *curItem = page->metadata->itemHead;
+
+	while (!(curItem == NULL || sliceEqual(curItem->key, sliceMake(key, keyLen)))) {
+		curItem = curItem->next;
 	}
 
-	if (idx == page->metadata->len) {
+	if (!curItem) {
 		emitError("template", "couldn't find metadata field");
 		return SLICE_NULL;
 	}
 
-	return page->metadata->values[idx];
+	return curItem->value;
 }
 
 size_t handlePlaceholder(Slice placeholder, Arena *arena, Page *page, String *out) {
@@ -24,21 +24,21 @@ size_t handlePlaceholder(Slice placeholder, Arena *arena, Page *page, String *ou
 		if (sliceNull(value)) {
 			return -1;
 		}
-		stringAppend(arena, out, "%.*s", (int)value.len, value.start);
+		stringAppendSlice(arena, out, value);
 		return value.len;
 	} else if (sliceEqual(placeholder, sliceMake("date", 4))) {
 		Slice value = getMetadataValue(page, "date", 4);
 		if (sliceNull(value)) {
 			return -1;
 		}
-		stringAppend(arena, out, "%.*s", (int)value.len, value.start);
+		stringAppendSlice(arena, out, value);
 		return value.len;
 	} else if (sliceEqual(placeholder, sliceMake("tags", 4))) {
 		Slice value = getMetadataValue(page, "tags", 4);
 		if (sliceNull(value)) {
 			return -1;
 		}
-		stringAppend(arena, out, "%.*s", (int)value.len, value.start);
+		stringAppendSlice(arena, out, value);
 		return value.len;
 	} else if (sliceEqual(placeholder, sliceMake("content", 7))) {
 		String *renderedHTML = mdToHTML(arena, page->content);

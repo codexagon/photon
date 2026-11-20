@@ -7,13 +7,15 @@
 #include "util/str.h"
 
 // metadata parsing
-
-#define METADATA_CAP 8
+typedef struct metadata_item {
+	Slice key;
+	Slice value;
+	struct metadata_item *next;
+} MetadataItem;
 
 typedef struct metadata {
-	Slice keys[METADATA_CAP];
-	Slice values[METADATA_CAP];
-	int len;
+	MetadataItem *itemHead;
+	MetadataItem *itemTail;
 } Metadata;
 
 void metadataPrint(Metadata *m);

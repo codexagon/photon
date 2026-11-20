@@ -5,15 +5,48 @@
 #include "parser.h"
 
 void metadataPrint(Metadata *m) {
-	for (int i = 0; i < m->len; i++) {
-		slicePrint(m->keys[i]);
+	for (MetadataItem *item = m->itemHead; item != NULL; item = item->next) {
+		slicePrint(item->key);
 		printf(": ");
-		slicePrint(m->values[i]);
+		slicePrint(item->value);
 		printf("\n");
 	}
 }
 
-bool parseMetadataLine(Metadata *m, String *f) {
+MetadataItem *metadataItemCreate(Arena *arena, Slice key, Slice value) {
+	MetadataItem *newItem = arenaAlloc(arena, sizeof(MetadataItem));
+	if (!newItem) {
+		return NULL;
+	}
+
+	newItem->key = key;
+	newItem->value = value;
+	newItem->next = NULL;
+
+	return newItem;
+}
+
+bool metadataItemAdd(Arena *arena, Metadata *m, Slice key, Slice val) {
+	if (!m || sliceNull(key) || sliceNull(val)) {
+		return false;
+	}
+
+	MetadataItem *item = metadataItemCreate(arena, key, val);
+	if (!item) {
+		return false;
+	}
+
+	if (!m->itemHead) {
+		m->itemHead = item;
+	} else {
+		m->itemTail->next = item;
+	}
+	m->itemTail = item;
+
+	return true;
+}
+
+bool parseMetadataLine(Arena *arena, Metadata *m, String *f) {
 	int keyLen = 0;
 	char *keyStart = f->buf + f->idx;
 	while (f->buf[f->idx] != ':' && f->buf[f->idx] != '\n') {
@@ -39,10 +72,8 @@ bool parseMetadataLine(Metadata *m, String *f) {
 		f->idx++;
 	}
 
-	m->keys[m->len] = sliceMake(keyStart, keyLen);
-	m->values[m->len] = sliceMake(valueStart, valueLen);
-	m->len++;
-	return true;
+	return metadataItemAdd(arena, m, sliceMake(keyStart, keyLen),
+	                       sliceMake(valueStart, valueLen));
 }
 
 bool isMetadataPresent(String *f) {
@@ -56,9 +87,8 @@ Metadata *parseMetadata(Arena *arena, String *f) {
 		return NULL;
 	}
 
-	m->len = 0;
-	memset(m->keys, 0, METADATA_CAP * sizeof(Slice));
-	memset(m->values, 0, METADATA_CAP * sizeof(Slice));
+	m->itemHead = NULL;
+	m->itemTail = NULL;
 
 	if (!isMetadataPresent(f)) {
 		emitError("parser(metadata)", "couldn't find metadata section in file");
@@ -77,11 +107,10 @@ Metadata *parseMetadata(Arena *arena, String *f) {
 	}
 
 	while (f->buf + f->idx != metadataEnd && f->buf[f->idx] != '\0') {
-		if (m->len >= METADATA_CAP) {
-			break;
+		if (!parseMetadataLine(arena, m, f)) {
+			emitError("parser(metadata)", "couldn't parse metadata line");
+			return NULL;
 		}
-
-		parseMetadataLine(m, f);
 
 		// don't skip over the closing '---'
 		while (!isalnum(f->buf[f->idx]) && f->buf + f->idx != metadataEnd) {
