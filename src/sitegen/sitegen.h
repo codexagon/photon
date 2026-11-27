@@ -26,6 +26,7 @@ typedef struct page {
 } Page;
 
 typedef struct section {
+	Slice name;
 	Slice path;
 	struct section *parent;
 	SectionNode *children;

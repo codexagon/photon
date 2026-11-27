@@ -176,6 +176,8 @@ bool makeSiteSection(Arena *arena, Section *root, char *fullPath, int l,
 		return false;
 	}
 
+	char *nameStart = strrchr(fullPath, '/') + 1;
+	newSection->name = sliceMake(nameStart, l - (fullPath - nameStart));
 	newSection->path = sliceMake(fullPath, l);
 
 	// create the dest dir for this dir
