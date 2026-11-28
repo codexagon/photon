@@ -2,9 +2,9 @@
 #define PARSER_H
 
 #include "block/block.h"
-#include "memory/arena.h"
+#include "util/memory/arena.h"
 #include "token/token.h"
-#include "util/str.h"
+#include "util/str/str.h"
 
 // metadata parsing
 typedef struct metadata_item {

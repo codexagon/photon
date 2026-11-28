@@ -1,8 +1,8 @@
 #ifndef TOKEN_H
 #define TOKEN_H
 
-#include "memory/arena.h"
-#include "util/str.h"
+#include "util/memory/arena.h"
+#include "util/str/str.h"
 
 typedef enum tokentype {
 	TKN_BOLD,

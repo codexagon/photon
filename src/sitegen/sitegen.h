@@ -1,9 +1,9 @@
 #ifndef SITEGEN_H
 #define SITEGEN_H
 
-#include "memory/arena.h"
 #include "parser/parser.h"
-#include "util/str.h"
+#include "util/memory/arena.h"
+#include "util/str/str.h"
 
 struct page;
 struct section;

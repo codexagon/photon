@@ -1,9 +1,9 @@
 #ifndef BLOCK_H
 #define BLOCK_H
 
-#include "memory/arena.h"
+#include "util/memory/arena.h"
 #include "parser/token/token.h"
-#include "util/str.h"
+#include "util/str/str.h"
 
 typedef enum blocktype {
 	BLK_HEADING,

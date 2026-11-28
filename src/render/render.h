@@ -1,8 +1,8 @@
 #ifndef RENDER_H
 #define RENDER_H
 
-#include "memory/arena.h"
 #include "parser/block/block.h"
+#include "util/memory/arena.h"
 
 char *getEscapedChar(char c, int *l);
 

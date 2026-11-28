@@ -1,8 +1,8 @@
 #include <stdarg.h>
 
 #include "common.h"
-#include "memory/arena.h"
 #include "sitegen/sitegen.h"
+#include "util/memory/arena.h"
 
 void emitError(const char *type, const char *fmt, ...) {
 	va_list args;

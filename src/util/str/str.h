@@ -6,7 +6,7 @@
 #include <string.h>
 
 #include "common.h"
-#include "memory/arena.h"
+#include "util/memory/arena.h"
 
 // doesn't own the string, only has a view into the source
 typedef struct slice {

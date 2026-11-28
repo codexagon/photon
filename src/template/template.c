@@ -1,6 +1,6 @@
 #include "template.h"
 #include "render/render.h"
-#include "util/str.h"
+#include "util/str/str.h"
 #include "util/util.h"
 
 Slice getMetadataValue(Page *page, char *key, size_t keyLen) {
