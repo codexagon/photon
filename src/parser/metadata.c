@@ -13,7 +13,7 @@ void metadataPrint(Metadata *m) {
 	}
 }
 
-MetadataItem *metadataItemCreate(Arena *arena, Slice key, Slice value) {
+static MetadataItem *metadataItemCreate(Arena *arena, Slice key, Slice value) {
 	MetadataItem *newItem = arenaAlloc(arena, sizeof(MetadataItem));
 	if (!newItem) {
 		return NULL;
@@ -26,7 +26,7 @@ MetadataItem *metadataItemCreate(Arena *arena, Slice key, Slice value) {
 	return newItem;
 }
 
-bool metadataItemAdd(Arena *arena, Metadata *m, Slice key, Slice val) {
+static bool metadataItemAdd(Arena *arena, Metadata *m, Slice key, Slice val) {
 	if (!m || sliceNull(key) || sliceNull(val)) {
 		return false;
 	}
@@ -46,7 +46,7 @@ bool metadataItemAdd(Arena *arena, Metadata *m, Slice key, Slice val) {
 	return true;
 }
 
-bool parseMetadataLine(Arena *arena, Metadata *m, String *f) {
+static bool parseMetadataLine(Arena *arena, Metadata *m, String *f) {
 	int keyLen = 0;
 	char *keyStart = f->buf + f->idx;
 	while (f->buf[f->idx] != ':' && f->buf[f->idx] != '\n') {
@@ -76,7 +76,7 @@ bool parseMetadataLine(Arena *arena, Metadata *m, String *f) {
 	                       sliceMake(valueStart, valueLen));
 }
 
-bool isMetadataPresent(String *f) {
+static bool isMetadataPresent(String *f) {
 	return strncmp(f->buf, "---", 3) == 0;
 }
 

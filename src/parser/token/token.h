@@ -31,7 +31,7 @@ typedef struct tokenlist {
 	Token *tail;
 } TokenList;
 
-void tokenAdd(TokenList *list, Token *block);
+void tokenAdd(TokenList *list, Token *token);
 void tokenPrint(Token *t);
 
 #endif

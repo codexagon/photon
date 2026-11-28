@@ -5,7 +5,7 @@
 #include "template/template.h"
 #include "util/util.h"
 
-PageNode *createPageNode(Arena *arena, Page *page) {
+static PageNode *createPageNode(Arena *arena, Page *page) {
 	PageNode *pnode = arenaAlloc(arena, sizeof(PageNode));
 	if (!pnode) {
 		emitError("sitegen", "couldn't create page node");
@@ -17,7 +17,7 @@ PageNode *createPageNode(Arena *arena, Page *page) {
 	return pnode;
 }
 
-SectionNode *createSectionNode(Arena *arena, Section *section) {
+static SectionNode *createSectionNode(Arena *arena, Section *section) {
 	SectionNode *snode = arenaAlloc(arena, sizeof(SectionNode));
 	if (!snode) {
 		emitError("sitegen", "couldn't create section node");
@@ -82,8 +82,8 @@ bool sectionAddSection(Arena *arena, Section *section, Section *new) {
 }
 
 // builds site IR and generates destination dir structure too
-bool generateRecursive(Arena *arena, Section *root, const char *path,
-                       const char *destPath) {
+static bool generateRecursive(Arena *arena, Section *root, const char *path,
+                              const char *destPath) {
 	DIR *cdir = opendir(path);
 	if (!cdir) {
 		emitError("sitegen", "failed to open directory");
@@ -124,6 +124,7 @@ bool generateRecursive(Arena *arena, Section *root, const char *path,
 				}
 				break;
 			}
+			default: break;
 		}
 	}
 

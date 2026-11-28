@@ -12,7 +12,7 @@ String *readFile(Arena *arena, char *filepath) {
 
 	fseek(file, 0, SEEK_END);
 	size_t fsize = ftell(file);
-	rewind(file);
+	fseek(file, 0, SEEK_SET);
 
 	String *str = stringMake(arena, NULL, fsize);
 	if (!str) {

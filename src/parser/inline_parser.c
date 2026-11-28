@@ -1,7 +1,7 @@
 #include "common.h"
 #include "parser.h"
 
-bool tokenizeSlice(Arena *arena, TokenList *list, Slice *slice) {
+static bool tokenizeSlice(Arena *arena, TokenList *list, Slice *slice) {
 	size_t i = 0;
 	while (i < slice->len) {
 		Token *newToken = NULL;

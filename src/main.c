@@ -49,7 +49,7 @@ int main(int argc, char *argv[]) {
 	char *srcDirName = argv[1];
 	char *destDirName = argc >= 3 ? argv[2] : "dest";
 
-	Arena *arena = arenaCreate(1024 * 1024 * 1024); // 1 GB
+	Arena *arena = arenaCreate((long)1024 * 1024 * 1024); // 1 GB
 	if (!arena) {
 		emitError("main", "couldn't create arena");
 		return 1;
@@ -62,7 +62,7 @@ int main(int argc, char *argv[]) {
 	}
 	emitInfo(NULL, "Generated site IR & created directory structure");
 
-	Arena *arenaScratch = arenaCreate(1024 * 1024 * 1024);
+	Arena *arenaScratch = arenaCreate((long)1024 * 1024 * 1024);
 	if (!arenaScratch) {
 		emitError("main", "couldn't create arena");
 		return 1;

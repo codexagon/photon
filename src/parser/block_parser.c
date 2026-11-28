@@ -4,7 +4,7 @@
 #include "common.h"
 #include "parser.h"
 
-void skipWhitespace(String *f) {
+static void skipWhitespace(String *f) {
 	while (strchr(" \r\n\t", f->buf[f->idx]) != NULL) {
 		f->idx++;
 	}

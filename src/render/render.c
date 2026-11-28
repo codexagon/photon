@@ -11,6 +11,7 @@ char *getEscapedChar(char c, int *l) {
 		case '\'': escaped = "&#39;"; break;
 		case '<': escaped = "&lt;"; break;
 		case '>': escaped = "&gt;"; break;
+		default: break;
 	}
 
 	if (!escaped) {
@@ -21,7 +22,7 @@ char *getEscapedChar(char c, int *l) {
 	return escaped;
 }
 
-int writeEscapedChars(Arena *arena, String *output, Slice *content) {
+static int writeEscapedChars(Arena *arena, String *output, Slice *content) {
 	int written = 0;
 
 	for (size_t i = 0; i < content->len; i++) {
@@ -38,7 +39,7 @@ int writeEscapedChars(Arena *arena, String *output, Slice *content) {
 	return written;
 }
 
-int renderToken(Arena *arena, Token *token, String *output) {
+static int renderToken(Arena *arena, Token *token, String *output) {
 	int written = token->text.len;
 
 	switch (token->type) {
@@ -145,7 +146,7 @@ int renderBlock(Arena *arena, Block *block, String *output) {
 			for (int i = 0; i < block->collection.count; i++) {
 				written += renderBlockContents(arena, &block->collection.items[i],
 				                               block->collection.tlists[i], output);
-				written += stringAppendChar(arena, output, ' ');
+				written += (int)stringAppendChar(arena, output, ' ');
 			}
 			written += stringAppend(arena, output, "</blockquote>\n");
 			break;

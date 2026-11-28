@@ -3,7 +3,7 @@
 #include "util/str/str.h"
 #include "util/util.h"
 
-Slice getMetadataValue(Page *page, char *key, size_t keyLen) {
+static Slice getMetadataValue(Page *page, char *key, size_t keyLen) {
 	MetadataItem *curItem = page->metadata->itemHead;
 
 	while (!(curItem == NULL || sliceEqual(curItem->key, sliceMake(key, keyLen)))) {
@@ -19,38 +19,40 @@ Slice getMetadataValue(Page *page, char *key, size_t keyLen) {
 }
 
 size_t handlePlaceholder(Slice placeholder, Arena *arena, Page *page, String *out) {
+	size_t placeholderLen = -1;
+
 	if (sliceEqual(placeholder, sliceMake("title", 5))) {
 		Slice value = getMetadataValue(page, "title", 5);
 		if (sliceNull(value)) {
-			return -1;
+			return placeholderLen;
 		}
 		stringAppendSlice(arena, out, value);
-		return value.len;
+		placeholderLen = value.len;
 	} else if (sliceEqual(placeholder, sliceMake("date", 4))) {
 		Slice value = getMetadataValue(page, "date", 4);
 		if (sliceNull(value)) {
-			return -1;
+			return placeholderLen;
 		}
 		stringAppendSlice(arena, out, value);
-		return value.len;
+		placeholderLen = value.len;
 	} else if (sliceEqual(placeholder, sliceMake("tags", 4))) {
 		Slice value = getMetadataValue(page, "tags", 4);
 		if (sliceNull(value)) {
-			return -1;
+			return placeholderLen;
 		}
 		stringAppendSlice(arena, out, value);
-		return value.len;
+		placeholderLen = value.len;
 	} else if (sliceEqual(placeholder, sliceMake("content", 7))) {
 		String *renderedHTML = mdToHTML(arena, page->content);
 		if (!renderedHTML) {
 			emitError("template", "couldn't write body");
-			return -1;
+			return placeholderLen;
 		}
 		stringAppend(arena, out, "%.*s", (int)renderedHTML->len, renderedHTML->buf);
-		return renderedHTML->len;
+		placeholderLen = renderedHTML->len;
 	}
 
-	return -1;
+	return placeholderLen;
 }
 
 String *fillTemplate(Arena *arena, Page *page) {

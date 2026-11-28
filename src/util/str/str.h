@@ -18,7 +18,7 @@ typedef struct slice {
 
 #define sliceMake(buf, l)                                                                \
 	(Slice) {                                                                              \
-		.start = ((const char *)buf), .len = ((size_t)l)                                     \
+		.start = ((const char *)(buf)), .len = ((size_t)(l))                                 \
 	}
 
 #define sliceEqual(a, b)                                                                 \
@@ -37,7 +37,7 @@ typedef struct string {
 
 #define STR_NULL (String){0}
 
-String *stringMake(Arena *arena, const char *s, size_t size);
+String *stringMake(Arena *arena, const char *literal, size_t size);
 
 // overwrites the original struct, you lose access to the original string
 bool stringResize(Arena *arena, String *str, size_t newSize);

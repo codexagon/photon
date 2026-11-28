@@ -16,7 +16,7 @@ void optionsPrint(Options *o) {
 	}
 }
 
-OptionItem *optionItemCreate(Arena *arena, Slice key, Slice value) {
+static OptionItem *optionItemCreate(Arena *arena, Slice key, Slice value) {
 	OptionItem *newItem = arenaAlloc(arena, sizeof(OptionItem));
 	if (!newItem) {
 		return NULL;
@@ -29,7 +29,7 @@ OptionItem *optionItemCreate(Arena *arena, Slice key, Slice value) {
 	return newItem;
 }
 
-bool optionItemAdd(Arena *arena, Options *o, Slice key, Slice val) {
+static bool optionItemAdd(Arena *arena, Options *o, Slice key, Slice val) {
 	if (!o || sliceNull(key) || sliceNull(val)) {
 		return false;
 	}
@@ -49,7 +49,7 @@ bool optionItemAdd(Arena *arena, Options *o, Slice key, Slice val) {
 	return true;
 }
 
-bool readConfigFileLine(Arena *arena, Options *o, String *f) {
+static bool readConfigFileLine(Arena *arena, Options *o, String *f) {
 	int keyLen = 0;
 	char *keyStart = f->buf + f->idx;
 	while (f->buf[f->idx] != ':' && f->buf[f->idx] != '\n') {
