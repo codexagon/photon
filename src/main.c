@@ -56,6 +56,14 @@ int main(int argc, char *argv[]) {
 	}
 	emitInfo(NULL, "Created site arena");
 
+	String *configFilePath = stringMake(arena, NULL, 0);
+	stringWrite(arena, configFilePath, "%s/.siteconfig", srcDirName);
+	Options *options = readConfigFile(arena, configFilePath->buf);
+	if (!options) {
+		return 4;
+	}
+	emitInfo(NULL, "Read & parsed config file");
+
 	Section *root = generateSiteIR(arena, srcDirName, destDirName);
 	if (!root) {
 		return 2;
@@ -75,7 +83,7 @@ int main(int argc, char *argv[]) {
 	}
 	emitInfo(NULL, "Finished parsing site");
 
-	generateFinalSite(arenaScratch, root, destDirName);
+	generateFinalSite(arenaScratch, root, options, destDirName);
 	emitInfo(NULL, "Generated final site");
 
 	arenaRelease(arenaScratch);

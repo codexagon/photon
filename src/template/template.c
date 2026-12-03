@@ -3,10 +3,25 @@
 #include "util/str/str.h"
 #include "util/util.h"
 
-static Slice getMetadataValue(Page *page, char *key, size_t keyLen) {
+static Slice getOptionValue(Options *options, Slice key) {
+	OptionItem *curItem = options->head;
+
+	while (!(curItem == NULL || sliceEqual(curItem->key, key))) {
+		curItem = curItem->next;
+	}
+
+	if (!curItem) {
+		emitError("template", "couldn't find option in config");
+		return SLICE_NULL;
+	}
+
+	return curItem->value;
+}
+
+static Slice getMetadataValue(Page *page, Slice key) {
 	MetadataItem *curItem = page->metadata->itemHead;
 
-	while (!(curItem == NULL || sliceEqual(curItem->key, sliceMake(key, keyLen)))) {
+	while (!(curItem == NULL || sliceEqual(curItem->key, key))) {
 		curItem = curItem->next;
 	}
 
@@ -18,31 +33,11 @@ static Slice getMetadataValue(Page *page, char *key, size_t keyLen) {
 	return curItem->value;
 }
 
-size_t handlePlaceholder(Slice placeholder, Arena *arena, Page *page, String *out) {
+size_t handlePlaceholder(Slice placeholder, Arena *arena, Page *page, Options *options,
+                         String *out) {
 	size_t placeholderLen = -1;
 
-	if (sliceEqual(placeholder, sliceMake("title", 5))) {
-		Slice value = getMetadataValue(page, "title", 5);
-		if (sliceNull(value)) {
-			return placeholderLen;
-		}
-		stringAppendSlice(arena, out, value);
-		placeholderLen = value.len;
-	} else if (sliceEqual(placeholder, sliceMake("date", 4))) {
-		Slice value = getMetadataValue(page, "date", 4);
-		if (sliceNull(value)) {
-			return placeholderLen;
-		}
-		stringAppendSlice(arena, out, value);
-		placeholderLen = value.len;
-	} else if (sliceEqual(placeholder, sliceMake("tags", 4))) {
-		Slice value = getMetadataValue(page, "tags", 4);
-		if (sliceNull(value)) {
-			return placeholderLen;
-		}
-		stringAppendSlice(arena, out, value);
-		placeholderLen = value.len;
-	} else if (sliceEqual(placeholder, sliceMake("content", 7))) {
+	if (sliceEqual(placeholder, sliceMake("content", 7))) {
 		String *renderedHTML = mdToHTML(arena, page->content);
 		if (!renderedHTML) {
 			emitError("template", "couldn't write body");
@@ -50,13 +45,28 @@ size_t handlePlaceholder(Slice placeholder, Arena *arena, Page *page, String *ou
 		}
 		stringAppend(arena, out, "%.*s", (int)renderedHTML->len, renderedHTML->buf);
 		placeholderLen = renderedHTML->len;
+	} else {
+		// for title, date, tags (stuff in metadata)
+		Slice value = getMetadataValue(page, placeholder);
+		if (sliceNull(value)) {
+			// config file stuff
+			value = getOptionValue(options, placeholder);
+			if (sliceNull(value)) {
+				return placeholderLen;
+			}
+			stringAppendSlice(arena, out, value);
+			placeholderLen = value.len;
+		} else {
+			stringAppendSlice(arena, out, value);
+			placeholderLen = value.len;
+		}
 	}
 
 	return placeholderLen;
 }
 
-String *fillTemplate(Arena *arena, Page *page) {
-	Slice template = getMetadataValue(page, "template", 8);
+String *fillTemplate(Arena *arena, Page *page, Options *options) {
+	Slice template = getMetadataValue(page, sliceMake("template", 8));
 	if (sliceNull(template)) {
 		return NULL;
 	}
@@ -94,7 +104,7 @@ String *fillTemplate(Arena *arena, Page *page) {
 
 			Slice placeholder = sliceMake(placeholderStart, placeholderLen);
 
-			int written = handlePlaceholder(placeholder, arena, page, filledTemplate);
+			int written = handlePlaceholder(placeholder, arena, page, options, filledTemplate);
 			if (written == -1) {
 				emitError("template", "couldn't fill in placeholder");
 				return NULL;
