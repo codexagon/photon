@@ -3,8 +3,8 @@
 #include "util/str/str.h"
 #include "util/util.h"
 
-static Slice getOptionValue(Options *options, Slice key) {
-	OptionItem *curItem = options->head;
+static Slice getOptionValue(Config *config, Slice key) {
+	ConfigItem *curItem = config->head;
 
 	while (!(curItem == NULL || sliceEqual(curItem->key, key))) {
 		curItem = curItem->next;
@@ -33,7 +33,7 @@ static Slice getMetadataValue(Page *page, Slice key) {
 	return curItem->value;
 }
 
-size_t handlePlaceholder(Slice placeholder, Arena *arena, Page *page, Options *options,
+size_t handlePlaceholder(Slice placeholder, Arena *arena, Page *page, Config *config,
                          String *out) {
 	size_t placeholderLen = -1;
 
@@ -50,7 +50,7 @@ size_t handlePlaceholder(Slice placeholder, Arena *arena, Page *page, Options *o
 		Slice value = getMetadataValue(page, placeholder);
 		if (sliceNull(value)) {
 			// config file stuff
-			value = getOptionValue(options, placeholder);
+			value = getOptionValue(config, placeholder);
 			if (sliceNull(value)) {
 				return placeholderLen;
 			}
@@ -65,7 +65,7 @@ size_t handlePlaceholder(Slice placeholder, Arena *arena, Page *page, Options *o
 	return placeholderLen;
 }
 
-String *fillTemplate(Arena *arena, Page *page, Options *options) {
+String *fillTemplate(Arena *arena, Page *page, Config *config) {
 	Slice template = getMetadataValue(page, sliceMake("template", 8));
 	if (sliceNull(template)) {
 		return NULL;
@@ -104,7 +104,7 @@ String *fillTemplate(Arena *arena, Page *page, Options *options) {
 
 			Slice placeholder = sliceMake(placeholderStart, placeholderLen);
 
-			int written = handlePlaceholder(placeholder, arena, page, options, filledTemplate);
+			int written = handlePlaceholder(placeholder, arena, page, config, filledTemplate);
 			if (written == -1) {
 				emitError("template", "couldn't fill in placeholder");
 				return NULL;

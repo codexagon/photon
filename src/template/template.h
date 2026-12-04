@@ -1,13 +1,13 @@
 #ifndef TEMPLATE_H
 #define TEMPLATE_H
 
-#include "options/options.h"
+#include "config/config.h"
 #include "sitegen/sitegen.h"
 #include "util/memory/arena.h"
 
-size_t handlePlaceholder(Slice placeholder, Arena *arena, Page *page, Options *options,
+size_t handlePlaceholder(Slice placeholder, Arena *arena, Page *page, Config *config,
                          String *out);
 
-String *fillTemplate(Arena *arena, Page *page, Options *options);
+String *fillTemplate(Arena *arena, Page *page, Config *config);
 
 #endif

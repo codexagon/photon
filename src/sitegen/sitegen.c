@@ -276,7 +276,7 @@ bool getDestFilePath(char *dest, char *src, char *destDirName) {
 	return true;
 }
 
-void generateFinalSite(Arena *arena, Section *root, Options *options, char *destDirName) {
+void generateFinalSite(Arena *arena, Section *root, Config *config, char *destDirName) {
 	for (PageNode *p = root->pages; p != NULL; p = p->next) {
 		Page *curPage = p->page;
 
@@ -295,7 +295,7 @@ void generateFinalSite(Arena *arena, Section *root, Options *options, char *dest
 
 		emitInfo(NULL, "Generating %s", dest);
 
-		String *final = fillTemplate(arena, curPage, options);
+		String *final = fillTemplate(arena, curPage, config);
 		if (!final) {
 			emitError("template", "couldn't render output");
 			return;
@@ -318,6 +318,6 @@ void generateFinalSite(Arena *arena, Section *root, Options *options, char *dest
 	}
 
 	for (SectionNode *s = root->children; s != NULL; s = s->next) {
-		generateFinalSite(arena, s->section, options, destDirName);
+		generateFinalSite(arena, s->section, config, destDirName);
 	}
 }

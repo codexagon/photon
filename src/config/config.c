@@ -1,14 +1,14 @@
 #include <ctype.h>
 
-#include "options.h"
+#include "config.h"
 #include "util/str/str.h"
 #include "util/util.h"
 
-void optionsPrint(Options *o) {
-	if (!o->head) {
+void configPrint(Config *c) {
+	if (!c->head) {
 		return;
 	}
-	for (OptionItem *item = o->head; item != NULL; item = item->next) {
+	for (ConfigItem *item = c->head; item != NULL; item = item->next) {
 		slicePrint(item->key);
 		printf(": ");
 		slicePrint(item->value);
@@ -16,8 +16,8 @@ void optionsPrint(Options *o) {
 	}
 }
 
-static OptionItem *optionItemCreate(Arena *arena, Slice key, Slice value) {
-	OptionItem *newItem = arenaAlloc(arena, sizeof(OptionItem));
+static ConfigItem *optionItemCreate(Arena *arena, Slice key, Slice value) {
+	ConfigItem *newItem = arenaAlloc(arena, sizeof(ConfigItem));
 	if (!newItem) {
 		return NULL;
 	}
@@ -29,27 +29,27 @@ static OptionItem *optionItemCreate(Arena *arena, Slice key, Slice value) {
 	return newItem;
 }
 
-static bool optionItemAdd(Arena *arena, Options *o, Slice key, Slice val) {
-	if (!o || sliceNull(key) || sliceNull(val)) {
+static bool optionItemAdd(Arena *arena, Config *c, Slice key, Slice val) {
+	if (!c || sliceNull(key) || sliceNull(val)) {
 		return false;
 	}
 
-	OptionItem *item = optionItemCreate(arena, key, val);
+	ConfigItem *item = optionItemCreate(arena, key, val);
 	if (!item) {
 		return false;
 	}
 
-	if (!o->head) {
-		o->head = item;
+	if (!c->head) {
+		c->head = item;
 	} else {
-		o->tail->next = item;
+		c->tail->next = item;
 	}
-	o->tail = item;
+	c->tail = item;
 
 	return true;
 }
 
-static bool readConfigFileLine(Arena *arena, Options *o, String *f) {
+static bool readConfigFileLine(Arena *arena, Config *c, String *f) {
 	int keyLen = 0;
 	char *keyStart = f->buf + f->idx;
 	while (f->buf[f->idx] != ':' && f->buf[f->idx] != '\n') {
@@ -75,34 +75,34 @@ static bool readConfigFileLine(Arena *arena, Options *o, String *f) {
 		f->idx++;
 	}
 
-	return optionItemAdd(arena, o, sliceMake(keyStart, keyLen),
+	return optionItemAdd(arena, c, sliceMake(keyStart, keyLen),
 	                     sliceMake(valueStart, valueLen));
 }
 
-Options *readConfigFile(Arena *arena, char *path) {
+Config *readConfigFile(Arena *arena, char *path) {
 	String *f = readFile(arena, path);
 	if (!f) {
 		return NULL;
 	}
 
-	Options *options = arenaAlloc(arena, sizeof(Options));
-	if (!options) {
+	Config *config = arenaAlloc(arena, sizeof(Config));
+	if (!config) {
 		return NULL;
 	}
 
-	options->head = NULL;
-	options->tail = NULL;
+	config->head = NULL;
+	config->tail = NULL;
 
 	while (!isalpha(f->buf[f->idx])) {
 		f->idx++;
 	}
 
 	while (f->buf[f->idx] != '\0') {
-		if (!readConfigFileLine(arena, options, f)) {
+		if (!readConfigFileLine(arena, config, f)) {
 			emitError("config", "couldn't read config file");
 			return NULL;
 		}
 	}
 
-	return options;
+	return config;
 }

@@ -1,7 +1,7 @@
 #ifndef SITEGEN_H
 #define SITEGEN_H
 
-#include "options/options.h"
+#include "config/config.h"
 #include "parser/parser.h"
 #include "util/memory/arena.h"
 #include "util/str/str.h"
@@ -50,6 +50,6 @@ bool makeSiteSection(Arena *arena, Section *root, char *fullPath, int l,
                      const char *destPath);
 
 bool getDestFilePath(char *dest, char *src, char *destDirName);
-void generateFinalSite(Arena *arena, Section *root, Options *options, char *destDirName);
+void generateFinalSite(Arena *arena, Section *root, Config *config, char *destDirName);
 
 #endif
