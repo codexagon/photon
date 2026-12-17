@@ -68,11 +68,11 @@ String *fillTemplate(Arena *arena, Page *page, Config *config) {
 		return NULL;
 	}
 
-	int n = strlen("templates/.txt") + template.len + 1;
+	int n = strlen("templates/") + template.len + 1;
 	char templatePath[n];
 	memset(templatePath, 0, n);
 
-	snprintf(templatePath, n, "templates/%.*s.txt", (int)template.len, template.start);
+	snprintf(templatePath, n, "templates/%.*s", (int)template.len, template.start);
 
 	String *templateFile = readFile(arena, templatePath);
 	if (!templateFile) {
