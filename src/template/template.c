@@ -3,7 +3,7 @@
 #include "util/str/str.h"
 #include "util/util.h"
 
-static Slice getOptionValue(Config *config, Slice key) {
+static Slice getConfigItemValue(Config *config, Slice key) {
 	ConfigItem *curItem = config->head;
 
 	while (!(curItem == NULL || sliceEqual(curItem->key, key))) {
@@ -11,7 +11,6 @@ static Slice getOptionValue(Config *config, Slice key) {
 	}
 
 	if (!curItem) {
-		emitError("template", "couldn't find option in config");
 		return SLICE_NULL;
 	}
 
@@ -26,11 +25,15 @@ static Slice getMetadataValue(Page *page, Slice key) {
 	}
 
 	if (!curItem) {
-		emitError("template", "couldn't find metadata field");
 		return SLICE_NULL;
 	}
 
 	return curItem->value;
+}
+
+static Slice getValue(Config *config, Page *page, Slice key) {
+	Slice metadataValue = getMetadataValue(page, key);
+	return sliceNull(metadataValue) ? getConfigItemValue(config, key) : metadataValue;
 }
 
 size_t handlePlaceholder(Slice placeholder, Arena *arena, Page *page, Config *config,
@@ -46,16 +49,10 @@ size_t handlePlaceholder(Slice placeholder, Arena *arena, Page *page, Config *co
 		stringAppend(arena, out, "%.*s", (int)renderedHTML->len, renderedHTML->buf);
 		placeholderLen = renderedHTML->len;
 	} else {
-		// for title, date, tags (stuff in metadata)
-		Slice value = getMetadataValue(page, placeholder);
+		Slice value = getValue(config, page, placeholder);
 		if (sliceNull(value)) {
-			// config file stuff
-			value = getOptionValue(config, placeholder);
-			if (sliceNull(value)) {
-				return placeholderLen;
-			}
-			stringAppendSlice(arena, out, value);
-			placeholderLen = value.len;
+			emitError("template", "couldn't find value for placeholder");
+			return placeholderLen;
 		} else {
 			stringAppendSlice(arena, out, value);
 			placeholderLen = value.len;
