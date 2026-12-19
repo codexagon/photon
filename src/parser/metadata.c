@@ -46,6 +46,20 @@ static bool metadataItemAdd(Arena *arena, Metadata *m, Slice key, Slice val) {
 	return true;
 }
 
+Slice metadataGetValue(Metadata *m, Slice key) {
+	MetadataItem *curItem = m->itemHead;
+
+	while (!(curItem == NULL || sliceEqual(curItem->key, key))) {
+		curItem = curItem->next;
+	}
+
+	if (!curItem) {
+		return SLICE_NULL;
+	}
+
+	return curItem->value;
+}
+
 static bool parseMetadataLine(Arena *arena, Metadata *m, String *f) {
 	int keyLen = 0;
 	char *keyStart = f->buf + f->idx;

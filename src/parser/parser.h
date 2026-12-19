@@ -2,8 +2,8 @@
 #define PARSER_H
 
 #include "block/block.h"
-#include "util/memory/arena.h"
 #include "token/token.h"
+#include "util/memory/arena.h"
 #include "util/str/str.h"
 
 // metadata parsing
@@ -18,6 +18,7 @@ typedef struct metadata {
 	MetadataItem *itemTail;
 } Metadata;
 
+Slice metadataGetValue(Metadata *m, Slice key);
 void metadataPrint(Metadata *m);
 
 Metadata *parseMetadata(Arena *arena, String *f);

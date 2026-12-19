@@ -16,6 +16,20 @@ void configPrint(Config *c) {
 	}
 }
 
+Slice configGetValue(Config *c, Slice key) {
+	ConfigItem *curItem = c->head;
+
+	while (!(curItem == NULL || sliceEqual(curItem->key, key))) {
+		curItem = curItem->next;
+	}
+
+	if (!curItem) {
+		return SLICE_NULL;
+	}
+
+	return curItem->value;
+}
+
 static ConfigItem *optionItemCreate(Arena *arena, Slice key, Slice value) {
 	ConfigItem *newItem = arenaAlloc(arena, sizeof(ConfigItem));
 	if (!newItem) {

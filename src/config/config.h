@@ -15,6 +15,8 @@ typedef struct {
 } Config;
 
 Config *readConfigFile(Arena *arena, char *path);
+
+Slice configGetValue(Config *c, Slice key);
 void configPrint(Config *c);
 
 #endif

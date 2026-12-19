@@ -3,37 +3,9 @@
 #include "util/str/str.h"
 #include "util/util.h"
 
-static Slice getConfigItemValue(Config *config, Slice key) {
-	ConfigItem *curItem = config->head;
-
-	while (!(curItem == NULL || sliceEqual(curItem->key, key))) {
-		curItem = curItem->next;
-	}
-
-	if (!curItem) {
-		return SLICE_NULL;
-	}
-
-	return curItem->value;
-}
-
-static Slice getMetadataValue(Page *page, Slice key) {
-	MetadataItem *curItem = page->metadata->itemHead;
-
-	while (!(curItem == NULL || sliceEqual(curItem->key, key))) {
-		curItem = curItem->next;
-	}
-
-	if (!curItem) {
-		return SLICE_NULL;
-	}
-
-	return curItem->value;
-}
-
 static Slice getValue(Config *config, Page *page, Slice key) {
-	Slice metadataValue = getMetadataValue(page, key);
-	return sliceNull(metadataValue) ? getConfigItemValue(config, key) : metadataValue;
+	Slice metadataValue = metadataGetValue(page->metadata, key);
+	return sliceNull(metadataValue) ? configGetValue(config, key) : metadataValue;
 }
 
 size_t handlePlaceholder(Slice placeholder, Arena *arena, Page *page, Config *config,
@@ -63,7 +35,7 @@ size_t handlePlaceholder(Slice placeholder, Arena *arena, Page *page, Config *co
 }
 
 String *fillTemplate(Arena *arena, Page *page, Config *config) {
-	Slice template = getMetadataValue(page, sliceMake("template", 8));
+	Slice template = metadataGetValue(page->metadata, sliceMake("template", 8));
 	if (sliceNull(template)) {
 		return NULL;
 	}
