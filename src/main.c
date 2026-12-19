@@ -41,12 +41,12 @@ void emitInfo(const char *type, const char *fmt, ...) {
 }
 
 int main(int argc, char *argv[]) {
-	if (argc < 2) {
-		emitError("usage", "%s <src-dir> [dest-dir]", argv[0]);
+	if (argc > 3) {
+		emitError("usage", "%s [src-dir [dest-dir]]", argv[0]);
 		return -1;
 	}
 
-	char *srcDirName = argv[1];
+	char *srcDirName = argc >= 2 ? argv[1] : "content";
 	char *destDirName = argc >= 3 ? argv[2] : "dest";
 
 	Arena *arena = arenaCreate((long)1024 * 1024 * 1024); // 1 GB
