@@ -4,7 +4,7 @@
 Block *blockMake(Arena *arena, BlockType type) {
 	Block *t = arenaAlloc(arena, sizeof(Block));
 	if (!t) {
-		emitError("parser", "couldn't create block");
+		emitError("block", "couldn't create block");
 		return NULL;
 	}
 	t->type = type;

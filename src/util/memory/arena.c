@@ -31,7 +31,7 @@ Arena *arenaCreate(size_t reserveSize) {
 
 	void *block = mmap(NULL, reserveSize, PROT_NONE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
 	if (block == MAP_FAILED) {
-		emitError("arena", "mmap failed, couldn't create arena\n");
+		emitError("arena", "mmap failed, couldn't create arena");
 		return NULL;
 	}
 

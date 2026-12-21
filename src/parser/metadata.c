@@ -68,7 +68,7 @@ static bool parseMetadataLine(Arena *arena, Metadata *m, String *f) {
 		f->idx++;
 	}
 	if (f->buf[f->idx] == '\n') {
-		emitWarning("parser(metadata)", "couldn't find entry delimiter, skipping");
+		emitError("parser(metadata)", "couldn't find entry delimiter (newline)");
 		return false;
 	}
 

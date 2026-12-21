@@ -71,7 +71,7 @@ static bool readConfigFileLine(Arena *arena, Config *c, String *f) {
 		f->idx++;
 	}
 	if (f->buf[f->idx] == '\n') {
-		emitWarning("config", "couldn't find entry delimiter, skipping");
+		emitError("config", "couldn't find entry delimiter");
 		return false;
 	}
 
@@ -113,7 +113,7 @@ Config *readConfigFile(Arena *arena, char *path) {
 
 	while (f->buf[f->idx] != '\0') {
 		if (!readConfigFileLine(arena, config, f)) {
-			emitError("config", "couldn't read config file");
+			emitError("config", "couldn't read config file '%s'", path);
 			return NULL;
 		}
 	}

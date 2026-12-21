@@ -86,7 +86,7 @@ static bool generateRecursive(Arena *arena, Section *root, const char *path,
                               const char *destPath) {
 	DIR *cdir = opendir(path);
 	if (!cdir) {
-		emitError("sitegen", "failed to open directory");
+		emitError("sitegen", "failed to open directory '%s'", path);
 		closedir(cdir);
 		return false;
 	}
@@ -136,13 +136,14 @@ bool makeSitePage(Arena *arena, Section *root, char *fullPath, int l,
                   const char *destPath) {
 	String *file = readFile(arena, fullPath);
 	if (!file) {
-		emitError("sitegen", "couldn't read file");
+		emitError("sitegen", "couldn't read file '%s'", fullPath);
 		return false;
 	}
 
 	Page *newPage = pageCreate(arena, root);
 	if (!sectionAddPage(arena, root, newPage)) {
-		emitError("sitegen", "couldn't add page");
+		emitError("sitegen", "couldn't add page '%.*s'", (int)newPage->name.len,
+		          newPage->name.start);
 		return false;
 	}
 
@@ -161,7 +162,7 @@ bool makeSitePage(Arena *arena, Section *root, char *fullPath, int l,
 		snprintf(destDir, n, "%s/%.*s", destPath, (int)name.len, name.start);
 
 		if (!createDir(destDir)) {
-			emitError("generation", "couldn't create dest directory");
+			emitError("sitegen", "couldn't create dest directory '%s'", destDir);
 			return false;
 		}
 	}
@@ -188,7 +189,7 @@ bool makeSiteSection(Arena *arena, Section *root, char *fullPath, int l,
 	snprintf(destDir, n, "%s/%s", destPath, name);
 
 	if (!createDir(destDir)) {
-		emitError("generation", "couldn't create dest directory");
+		emitError("sitegen", "couldn't create dest directory '%s'", destDir);
 		return false;
 	}
 
@@ -206,7 +207,7 @@ Section *generateSiteIR(Arena *arena, const char *path, char *destDirName) {
 	Section *root = sectionCreate(arena, NULL);
 	root->path = sliceMake(path, strlen(path));
 	if (!createDir(destDirName)) {
-		emitError("sitegen", "couldn't create dest directory");
+		emitError("sitegen", "couldn't create dest directory '%s'", destDirName);
 		return NULL;
 	}
 
@@ -231,19 +232,20 @@ bool parseSite(Arena *arena, Section *root) {
 
 		String *file = readFile(arena, path);
 		if (!file) {
-			emitError("parser", "couldn't read file");
+			emitError("parser", "couldn't read file '%s'", path);
 			return false;
 		}
 
 		if (!parseMarkdown(arena, file, &page->metadata, &page->content)) {
-			emitError("parser", "couldn't parse file");
+			emitError("parser", "couldn't parse file '%s'", path);
 			return false;
 		}
 	}
 
 	for (SectionNode *s = root->children; s != NULL; s = s->next) {
 		if (!parseSite(arena, s->section)) {
-			emitError("parser", "couldn't parse section");
+			emitError("parser", "couldn't parse section '%.*s'", (int)s->section->name.len,
+			          s->section->name.start);
 			return false;
 		}
 	}
@@ -289,11 +291,11 @@ void generateFinalSite(Arena *arena, Section *root, Config *config, char *destDi
 
 		char dest[128] = {0};
 		if (!getDestFilePath(dest, src, destDirName)) {
-			emitError("generation", "couldn't get destination filepath");
+			emitError("sitegen", "couldn't get destination filepath");
 			return;
 		}
 
-		emitInfo(NULL, "Generating %s", dest);
+		emitInfo(NULL, "generating page '%s'", dest);
 
 		String *final = fillTemplate(root->path, arena, curPage, config);
 		if (!final) {
@@ -304,12 +306,12 @@ void generateFinalSite(Arena *arena, Section *root, Config *config, char *destDi
 		// write rendered files to disk
 		FILE *destFile = fopen(dest, "w");
 		if (!destFile) {
-			emitError("generation", "couldn't create dest file");
+			emitError("sitegen", "couldn't create dest file '%s'", dest);
 			return;
 		}
 
 		if (fwrite(final->buf, final->len, 1, destFile) != 1) {
-			emitError("generation", "couldn't write dest file");
+			emitError("sitegen", "couldn't write file '%s'", dest);
 			return;
 		}
 

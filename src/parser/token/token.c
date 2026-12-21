@@ -4,7 +4,7 @@
 Token *tokenMake(Arena *arena, TokenType type) {
 	Token *t = arenaAlloc(arena, sizeof(Token));
 	if (!t) {
-		emitError("parser", "couldn't create token");
+		emitError("token", "couldn't create token");
 		return NULL;
 	}
 	t->type = type;

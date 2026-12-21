@@ -178,7 +178,7 @@ int renderBlock(Arena *arena, Block *block, String *output) {
 			break;
 		}
 		default: {
-			emitError("render", "unidentified block type encountered, aborting");
+			emitError("render", "unidentified block type encountered");
 			return -1;
 		}
 	}

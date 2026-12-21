@@ -6,7 +6,7 @@
 String *readFile(Arena *arena, char *filepath) {
 	FILE *file = fopen(filepath, "r");
 	if (!file) {
-		emitError("io", "couldn't open file");
+		emitError("io", "couldn't open file '%s'", filepath);
 		return NULL;
 	}
 

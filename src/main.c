@@ -51,10 +51,10 @@ int main(int argc, char *argv[]) {
 
 	Arena *arena = arenaCreate((long)1024 * 1024 * 1024); // 1 GB
 	if (!arena) {
-		emitError("main", "couldn't create arena");
+		emitError(NULL, "couldn't create site arena");
 		return 1;
 	}
-	emitInfo(NULL, "Created site arena");
+	emitInfo(NULL, "created site arena");
 
 	String *configFilePath = stringMake(arena, NULL, 0);
 	stringWrite(arena, configFilePath, "%s/.siteconfig", srcDirName);
@@ -62,29 +62,29 @@ int main(int argc, char *argv[]) {
 	if (!config) {
 		return 4;
 	}
-	emitInfo(NULL, "Read & parsed config file");
+	emitInfo(NULL, "read & parsed config file");
 
 	Section *root = generateSiteIR(arena, srcDirName, destDirName);
 	if (!root) {
 		return 2;
 	}
-	emitInfo(NULL, "Generated site IR & created directory structure");
+	emitInfo(NULL, "generated site IR & created directory structure");
 
 	Arena *arenaScratch = arenaCreate((long)1024 * 1024 * 1024);
 	if (!arenaScratch) {
-		emitError("main", "couldn't create arena");
+		emitError(NULL, "couldn't create scratch arena");
 		return 1;
 	}
-	emitInfo(NULL, "Created page arena");
+	emitInfo(NULL, "created scratch arena");
 
 	if (!parseSite(arena, root)) {
 		emitError("parser", "couldn't parse site");
 		return 3;
 	}
-	emitInfo(NULL, "Finished parsing site");
+	emitInfo(NULL, "finished parsing site");
 
 	generateFinalSite(arenaScratch, root, config, destDirName);
-	emitInfo(NULL, "Generated final site");
+	emitInfo(NULL, "generated final site");
 
 	arenaRelease(arenaScratch);
 	arenaRelease(arena);

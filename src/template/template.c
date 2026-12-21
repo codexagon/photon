@@ -15,7 +15,8 @@ size_t handlePlaceholder(Slice placeholder, Arena *arena, Page *page, Config *co
 	if (sliceEqual(placeholder, sliceMake("content", 7))) {
 		String *renderedHTML = mdToHTML(arena, page->content);
 		if (!renderedHTML) {
-			emitError("template", "couldn't write body");
+			emitError("template", "couldn't render content for page '%.*s'",
+			          (int)page->name.len, page->name.start);
 			return placeholderLen;
 		}
 		stringAppend(arena, out, "%.*s", (int)renderedHTML->len, renderedHTML->buf);
@@ -23,7 +24,8 @@ size_t handlePlaceholder(Slice placeholder, Arena *arena, Page *page, Config *co
 	} else {
 		Slice value = getValue(config, page, placeholder);
 		if (sliceNull(value)) {
-			emitError("template", "couldn't find value for placeholder");
+			emitError("template", "couldn't find value for placeholder '%.*s'",
+			          (int)placeholder.len, placeholder.start);
 			return placeholderLen;
 		} else {
 			stringAppendSlice(arena, out, value);
@@ -49,12 +51,11 @@ String *fillTemplate(Slice srcDirName, Arena *arena, Page *page, Config *config)
 
 	String *templateFile = readFile(arena, templatePath);
 	if (!templateFile) {
-		emitError("template", "couldn't load template file");
+		emitError("template", "couldn't load template file '%s'", templatePath);
 		return NULL;
 	}
 
-	// since i don't know what the final size is gonna be
-	String *filledTemplate = stringMake(arena, NULL, 3 * templateFile->len);
+	String *filledTemplate = stringMake(arena, NULL, 1024);
 	if (!filledTemplate) {
 		emitError("template", "couldn't allocate output buffer");
 		return NULL;
@@ -76,7 +77,8 @@ String *fillTemplate(Slice srcDirName, Arena *arena, Page *page, Config *config)
 
 			int written = handlePlaceholder(placeholder, arena, page, config, filledTemplate);
 			if (written == -1) {
-				emitError("template", "couldn't fill in placeholder");
+				emitError("template", "couldn't fill in placeholder '%.*s'", (int)placeholder.len,
+				          placeholder.start);
 				return NULL;
 			}
 
