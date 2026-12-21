@@ -8,6 +8,6 @@
 size_t handlePlaceholder(Slice placeholder, Arena *arena, Page *page, Config *config,
                          String *out);
 
-String *fillTemplate(Arena *arena, Page *page, Config *config);
+String *fillTemplate(Slice srcDirName, Arena *arena, Page *page, Config *config);
 
 #endif

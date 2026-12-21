@@ -295,7 +295,7 @@ void generateFinalSite(Arena *arena, Section *root, Config *config, char *destDi
 
 		emitInfo(NULL, "Generating %s", dest);
 
-		String *final = fillTemplate(arena, curPage, config);
+		String *final = fillTemplate(root->path, arena, curPage, config);
 		if (!final) {
 			emitError("template", "couldn't render output");
 			return;

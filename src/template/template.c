@@ -34,17 +34,18 @@ size_t handlePlaceholder(Slice placeholder, Arena *arena, Page *page, Config *co
 	return placeholderLen;
 }
 
-String *fillTemplate(Arena *arena, Page *page, Config *config) {
+String *fillTemplate(Slice srcDirName, Arena *arena, Page *page, Config *config) {
 	Slice template = metadataGetValue(page->metadata, sliceMake("template", 8));
 	if (sliceNull(template)) {
 		return NULL;
 	}
 
-	int n = strlen("templates/") + template.len + 1;
+	int n = srcDirName.len + strlen("/.templates/.html") + template.len + 1;
 	char templatePath[n];
 	memset(templatePath, 0, n);
 
-	snprintf(templatePath, n, "templates/%.*s", (int)template.len, template.start);
+	snprintf(templatePath, n, "%.*s/.templates/%.*s.html", (int)srcDirName.len,
+	         srcDirName.start, (int)template.len, template.start);
 
 	String *templateFile = readFile(arena, templatePath);
 	if (!templateFile) {
